@@ -1,0 +1,14 @@
+{
+  "000": {
+    "password": "000",
+    "avatar": "img/godtone.jpg",
+    "bio": "這人很懶沒留下任何訊息",
+    "gender": "男性"
+  },
+  "111": {
+    "password": "111",
+    "avatar": "https://ibb.co/TDSVhc2K",
+    "bio": "這人很懶沒留下任何訊息",
+    "gender": "男性"
+  }
+}
