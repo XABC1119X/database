@@ -22,7 +22,7 @@ class Database
             PDO::ATTR_EMULATE_PREPARES   => false,
         ];
 
-        if ($config['auth'] === 'iam') {
+        if ($config['auth'] === 'iam' || $config['auth'] === 'password') {
             // Production schema changes run separately under a deployment account.
             return self::$pdo = self::createConnection($config, $options);
         }
@@ -63,6 +63,11 @@ class Database
                 $config['username']
             );
             return new PDO($dsn, $config['username'], $token, $options);
+        }
+
+        if ($config['auth'] === 'password') {
+            $options[PDO::MYSQL_ATTR_SSL_CA] = $config['ca'];
+            $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
         }
 
         return new PDO($dsn, $config['username'], $config['password'], $options);

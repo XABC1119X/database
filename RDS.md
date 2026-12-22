@@ -54,3 +54,20 @@ php -r 'require "core/Database.php"; $cfg = require "config/database.php"; if ($
 ```
 
 [AWS 帳號設定](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.DBAccounts.html) · [角色政策](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.IAMPolicy.html)
+
+## 替代方案：密碼 + TLS 模式（適用於 AWS Academy Learner Lab）
+
+若使用 AWS Academy Learner Lab 等無法修改 IAM 角色以加入 `rds-db:connect` 的環境，可改用 `DB_AUTH=password`。此模式仍會驗證 RDS CA 憑證並加密連線，S3 圖片則繼續使用 EC2 IAM Role。
+
+```ini
+DB_AUTH=password
+DB_HOST=example.abc123.us-east-1.rds.amazonaws.com
+DB_PORT=3306
+DB_USER=your_db_user
+DB_PASS=your_db_password
+DB_SSL_CA=/etc/ssl/certs/global-bundle.pem
+AWS_REGION=us-east-1
+S3_BUCKET=your-bucket-name
+```
+
+注意：`DB_PASS` 請勿寫入程式碼或提交至 Git；設定於 `/etc/php-fpm.d/www.conf` 時，請確認檔案權限僅允許管理員與必要服務讀取（例如 `640`）。此模式同樣會跳過自動建表與停用網頁安裝，需先手動匯入 `sql/schema.sql`。
