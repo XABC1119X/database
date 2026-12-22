@@ -12,7 +12,7 @@ function renderPostCard(array $post, array $users, ?string $currentUser): string
     <article class="post-card" data-post-id="<?= $postId ?>">
         <div class="post-layout">
             <a href="profile.php?u=<?= urlencode($postUser) ?>" aria-label="查看 @<?= htmlspecialchars($postUser) ?>">
-                <img src="<?= htmlspecialchars($avatar) ?>" class="post-avatar" alt="@<?= htmlspecialchars($postUser) ?>">
+                <img src="<?= htmlspecialchars(S3Images::url($avatar)) ?>" class="post-avatar" alt="@<?= htmlspecialchars($postUser) ?>">
             </a>
             <div class="post-main">
                 <div class="post-meta">
@@ -26,7 +26,7 @@ function renderPostCard(array $post, array $users, ?string $currentUser): string
 
                 <?php if (!empty($post['image'] ?? '')): ?>
                     <a href="thread.php?id=<?= $postId ?>">
-                        <img src="<?= htmlspecialchars($post['image']) ?>" class="post-image" alt="貼文圖片">
+                        <img src="<?= htmlspecialchars(S3Images::url($post['image'])) ?>" class="post-image" alt="貼文圖片">
                     </a>
                 <?php endif; ?>
 

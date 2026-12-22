@@ -1,9 +1,10 @@
 <?php
+require_once __DIR__ . '/S3Images.php';
 
 class UploadService
 {
-    private const MAX_BYTES = 5242880; // 5MB
-    private const ALLOWED_MIME = [
+    public const MAX_BYTES = 5242880; // 5MB
+    public const ALLOWED_MIME = [
         'image/jpeg' => 'jpg',
         'image/png' => 'png',
         'image/gif' => 'gif',
@@ -35,20 +36,16 @@ class UploadService
             throw new RuntimeException('只支援 JPG、PNG、GIF、WEBP 圖片。');
         }
 
-        $safeFolder = preg_replace('/[^a-zA-Z0-9_-]/', '', $folder) ?: 'posts';
-        $uploadDir = __DIR__ . '/../uploads/' . $safeFolder;
-        if (!is_dir($uploadDir)) {
-            mkdir($uploadDir, 0775, true);
+        if (!in_array($folder, ['avatars', 'posts'], true)) {
+            throw new RuntimeException('不支援此圖片分類。');
         }
-
-        $extension = self::ALLOWED_MIME[$mime];
-        $filename = date('YmdHis') . '_' . bin2hex(random_bytes(8)) . '.' . $extension;
-        $target = $uploadDir . '/' . $filename;
-
-        if (!move_uploaded_file($tmpName, $target)) {
-            throw new RuntimeException('無法儲存圖片，請確認 uploads 資料夾可寫入。');
+        $key = 'uploads/' . $folder . '/' . date('YmdHis') . '_' . bin2hex(random_bytes(8)) . '.' . self::ALLOWED_MIME[$mime];
+        try {
+            S3Images::put($key, $tmpName, $mime);
+        } catch (Throwable $error) {
+            error_log('S3 upload failed: ' . get_class($error));
+            throw new RuntimeException('圖片無法上傳至 S3，請確認儲存服務設定。', 0, $error);
         }
-
-        return 'uploads/' . $safeFolder . '/' . $filename;
+        return $key;
     }
 }

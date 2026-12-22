@@ -68,7 +68,7 @@ $avatar = $users[$postUser]['avatar'] ?? 'img/avatar.png';
         <div class="card mb-3 p-3 border-dark">
             <div class="d-flex align-items-center mb-2">
                 <a href="profile.php?u=<?= urlencode($postUser) ?>">
-                    <img src="<?= htmlspecialchars($avatar) ?>" class="me-2" style="width:44px; height:44px; border-radius:50%; object-fit:cover;">
+                    <img src="<?= htmlspecialchars(S3Images::url($avatar)) ?>" class="me-2" style="width:44px; height:44px; border-radius:50%; object-fit:cover;">
                 </a>
                 <div>
                     <a href="profile.php?u=<?= urlencode($postUser) ?>" class="text-decoration-none fw-bold">@<?= htmlspecialchars($postUser) ?></a><br>
@@ -78,7 +78,7 @@ $avatar = $users[$postUser]['avatar'] ?? 'img/avatar.png';
 
             <p><?= nl2br(htmlspecialchars($post['message'] ?? '')) ?></p>
             <?php if (!empty($post['image'] ?? '')): ?>
-                <img src="<?= htmlspecialchars($post['image']) ?>" class="img-fluid rounded" style="max-width:360px">
+                <img src="<?= htmlspecialchars(S3Images::url($post['image'])) ?>" class="img-fluid rounded" style="max-width:360px">
             <?php endif; ?>
 
             <div class="mt-2">
@@ -119,7 +119,7 @@ $avatar = $users[$postUser]['avatar'] ?? 'img/avatar.png';
             <div class="card mb-2 p-3 ms-3 border-start border-3">
                 <div class="d-flex align-items-center mb-2">
                     <a href="profile.php?u=<?= urlencode($replyUser) ?>">
-                        <img src="<?= htmlspecialchars($replyAvatar) ?>" class="me-2" style="width:36px; height:36px; border-radius:50%; object-fit:cover;">
+                        <img src="<?= htmlspecialchars(S3Images::url($replyAvatar)) ?>" class="me-2" style="width:36px; height:36px; border-radius:50%; object-fit:cover;">
                     </a>
                     <div>
                         <a href="profile.php?u=<?= urlencode($replyUser) ?>" class="text-decoration-none fw-bold">@<?= htmlspecialchars($replyUser) ?></a><br>
@@ -128,7 +128,7 @@ $avatar = $users[$postUser]['avatar'] ?? 'img/avatar.png';
                 </div>
                 <p><?= nl2br(htmlspecialchars($reply['message'] ?? '')) ?></p>
                 <?php if (!empty($reply['image'] ?? '')): ?>
-                    <img src="<?= htmlspecialchars($reply['image']) ?>" class="img-fluid rounded" style="max-width:300px">
+                    <img src="<?= htmlspecialchars(S3Images::url($reply['image'])) ?>" class="img-fluid rounded" style="max-width:300px">
                 <?php endif; ?>
                 <div class="mt-1">
                     <?php if ($user): ?>

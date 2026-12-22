@@ -49,7 +49,7 @@ $userPosts = $postService->getUserPosts($target);
         <div class="card shadow-sm p-4 rounded-4 mb-4">
             <div class="d-flex align-items-center justify-content-between">
                 <div class="d-flex align-items-center">
-                    <img src="<?= htmlspecialchars($avatar) ?>" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover;" class="me-3">
+                    <img src="<?= htmlspecialchars(S3Images::url($avatar)) ?>" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover;" class="me-3">
                     <div>
                         <h4 class="fw-bold"><?= htmlspecialchars($target) ?></h4>
                         <p class="text-muted">@<?= htmlspecialchars($target) ?></p>
@@ -70,7 +70,7 @@ $userPosts = $postService->getUserPosts($target);
             <div class="card mb-3 p-3">
                 <p><?= nl2br(htmlspecialchars($post['message'] ?? '')) ?></p>
                 <?php if (!empty($post['image'] ?? '')): ?>
-                    <img src="<?= htmlspecialchars($post['image']) ?>" class="img-fluid rounded" style="max-width:300px">
+                    <img src="<?= htmlspecialchars(S3Images::url($post['image'])) ?>" class="img-fluid rounded" style="max-width:300px">
                 <?php endif; ?>
                 <div class="mt-2 text-muted small">❤️ <?= (int) ($post['likes'] ?? 0) ?> 喜歡 ｜ <a href="thread.php?id=<?= (int) $post['id'] ?>" class="text-muted">💬 <?= (int) ($post['reply_count'] ?? 0) ?> 回覆</a></div>
                 <div class="mt-2 ps-2 border-start">

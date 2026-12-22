@@ -14,7 +14,7 @@ $gender = $info['gender'] ?? '男性';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
         $uploadedAvatar = UploadService::saveImageFile($_FILES['avatar_file'] ?? [], 'avatars');
-        $avatarToSave = $uploadedAvatar ?: ($_POST['avatar_current'] ?? $avatar);
+        $avatarToSave = $uploadedAvatar ?: $avatar;
         $userService->updateProfile(
             $user,
             $avatarToSave,
@@ -43,10 +43,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="alert alert-danger" style="max-width: 600px;"><?= htmlspecialchars($error) ?></div>
         <?php endif; ?>
         <form method="post" enctype="multipart/form-data" class="card p-4 shadow-sm" style="max-width: 600px;">
-            <input type="hidden" name="avatar_current" value="<?= htmlspecialchars($avatar) ?>">
             <div class="mb-3">
                 <label class="form-label">目前大頭照</label><br>
-                <img src="<?= htmlspecialchars($avatar) ?>" style="width:80px; height:80px; border-radius:50%; object-fit:cover;">
+                <img src="<?= htmlspecialchars(S3Images::url($avatar)) ?>" style="width:80px; height:80px; border-radius:50%; object-fit:cover;">
             </div>
             <div class="mb-3">
                 <label class="form-label">上傳新大頭照</label>

@@ -112,7 +112,7 @@ if ($user) {
             <?php
                 $currentAvatar = $user && isset($users[$user]['avatar']) ? $users[$user]['avatar'] : 'img/avatar.png';
             ?>
-            <img src="<?= htmlspecialchars($currentAvatar) ?>" class="avatar" alt="目前使用者">
+            <img src="<?= htmlspecialchars(S3Images::url($currentAvatar)) ?>" class="avatar" alt="目前使用者">
             <div class="composer-main">
                 <?php if ($user): ?>
                     <button type="button" class="composer-trigger pop-button" data-target="#newPostModal">有什麼新鮮事？</button>

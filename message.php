@@ -32,7 +32,7 @@ $allowed_lookup = array_fill_keys($allowed_users, true);
             <a href="chat.php?u=<?= urlencode($name) ?>" class="text-decoration-none text-dark">
                 <div class="d-flex align-items-center justify-content-between p-2 bg-white border rounded mb-2" style="max-width: 500px;">
                     <div class="d-flex align-items-center">
-                        <img src="<?= htmlspecialchars($users[$name]['avatar'] ?? 'img/avatar.png') ?>" width="40" height="40" class="rounded-circle me-3" style="object-fit: cover;">
+                        <img src="<?= htmlspecialchars(S3Images::url($users[$name]['avatar'] ?? 'img/avatar.png')) ?>" width="40" height="40" class="rounded-circle me-3" style="object-fit: cover;">
                         <div>
                             <strong>@<?= htmlspecialchars($name) ?></strong>
                             <div class="text-muted small"><?= isset($allowed_lookup[$name]) ? '可傳訊息' : '未追蹤，只能查看既有對話' ?></div>
@@ -53,7 +53,7 @@ $allowed_lookup = array_fill_keys($allowed_users, true);
             <a href="chat.php?u=<?= urlencode($name) ?>" class="text-decoration-none text-dark">
                 <div class="d-flex align-items-center justify-content-between p-2 bg-white border rounded mb-2" style="max-width: 500px;">
                     <div class="d-flex align-items-center">
-                        <img src="<?= htmlspecialchars($users[$name]['avatar'] ?? 'img/avatar.png') ?>" width="40" height="40" class="rounded-circle me-3" style="object-fit: cover;">
+                        <img src="<?= htmlspecialchars(S3Images::url($users[$name]['avatar'] ?? 'img/avatar.png')) ?>" width="40" height="40" class="rounded-circle me-3" style="object-fit: cover;">
                         <strong>@<?= htmlspecialchars($name) ?></strong>
                     </div>
                     <span class="btn btn-sm btn-dark">傳訊息</span>

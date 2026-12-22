@@ -62,7 +62,7 @@ foreach ($chat as $message) {
     <div class="content flex-grow-1">
         <div class="d-flex align-items-center mb-3">
             <a href="message.php" class="btn btn-sm btn-outline-secondary me-2">← 返回</a>
-            <img src="<?= htmlspecialchars($otherUser['avatar'] ?? 'img/avatar.png') ?>" width="42" height="42" class="rounded-circle me-2" style="object-fit: cover;">
+            <img src="<?= htmlspecialchars(S3Images::url($otherUser['avatar'] ?? 'img/avatar.png')) ?>" width="42" height="42" class="rounded-circle me-2" style="object-fit: cover;">
             <div>
                 <h5 class="fw-normal mb-0">與 @<?= htmlspecialchars($other) ?> 的聊天室</h5>
                 <div class="text-muted small">你目前是 @<?= htmlspecialchars($user) ?>，每 2 秒自動更新</div>
