@@ -1,5 +1,6 @@
 <?php
-session_start();
+define('CAMPUS_AUTH_WRITE', true);
+require_once __DIR__ . '/core/start_session.php';
 require_once __DIR__ . '/bootstrap.php';
 
 (new AuthService())->logout();
