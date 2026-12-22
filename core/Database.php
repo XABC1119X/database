@@ -1,5 +1,8 @@
 <?php
 
+use Aws\Credentials\CredentialProvider;
+use Aws\Rds\AuthTokenGenerator;
+
 require_once __DIR__ . '/DatabaseInitializer.php';
 
 class Database
@@ -18,6 +21,11 @@ class Database
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             PDO::ATTR_EMULATE_PREPARES   => false,
         ];
+
+        if ($config['auth'] === 'iam') {
+            // Production schema changes run separately under a deployment account.
+            return self::$pdo = self::createConnection($config, $options);
+        }
 
         try {
             self::$pdo = self::createConnection($config, $options);
@@ -43,6 +51,19 @@ class Database
             $config['dbname'],
             $config['charset']
         );
+
+        if ($config['auth'] === 'iam') {
+            require_once dirname(__DIR__) . '/vendor/autoload.php';
+            $options[PDO::MYSQL_ATTR_SSL_CA] = $config['ca'];
+            $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
+            $generator = new AuthTokenGenerator(CredentialProvider::instanceProfile());
+            $token = $generator->createToken(
+                $config['host'] . ':' . $config['port'],
+                $config['region'],
+                $config['username']
+            );
+            return new PDO($dsn, $config['username'], $token, $options);
+        }
 
         return new PDO($dsn, $config['username'], $config['password'], $options);
     }

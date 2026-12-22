@@ -5,6 +5,9 @@ class DatabaseInitializer
     public static function install(): void
     {
         $config = require __DIR__ . '/../config/database.php';
+        if ($config['auth'] === 'iam') {
+            throw new RuntimeException('IAM 模式不允許透過網站安裝資料庫。');
+        }
 
         $dsn = sprintf(
             'mysql:host=%s;port=%d;charset=%s',
