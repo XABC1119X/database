@@ -19,7 +19,7 @@ class AuthService
             return '❗密碼錯誤';
         }
 
-        $_SESSION['user'] = $username;
+        $this->signIn($username);
 
         return null;
     }
@@ -38,13 +38,32 @@ class AuthService
             '男性'
         );
 
-        $_SESSION['user'] = $username;
+        $this->signIn($username);
 
         return null;
     }
 
+    private function signIn(string $username): void
+    {
+        try {
+            if (!session_regenerate_id(true)) throw new RuntimeException('Session rotation failed');
+            $_SESSION['user'] = $username;
+            if (!session_write_close()) throw new RuntimeException('Session write failed');
+        } catch (Throwable $e) {
+            sessionUnavailable($e);
+        }
+    }
+
     public function logout(): void
     {
-        session_destroy();
+        try {
+            $_SESSION = [];
+            if (!session_destroy()) throw new RuntimeException('Cannot remove session');
+            $params = session_get_cookie_params();
+            unset($params['lifetime']);
+            setcookie(session_name(), '', $params + ['expires' => time() - 3600]);
+        } catch (Throwable $e) {
+            sessionUnavailable($e);
+        }
     }
 }
