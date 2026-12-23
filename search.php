@@ -9,14 +9,14 @@ $results = $userService->searchUsers($query);
 <!DOCTYPE html>
 <html>
 <head><?php include 'partials/head.php'; ?></head>
-<body class="bg-light">
-<div class="container py-4 d-flex">
+<body>
+<div class="app-shell app-page">
 <?php include 'partials/sidebar.php'; ?>
-<div class="content flex-grow-1">
-    <h5 class="fw-normal">🔍 使用者搜尋</h5>
-    <form class="mb-3">
-        <input name="q" class="form-control w-50 d-inline" placeholder="輸入使用者帳號" value="<?= htmlspecialchars($query) ?>">
-        <button class="btn btn-dark mt-2">搜尋</button>
+<div class="content page-content page-search">
+    <header class="feed-header"><div class="feed-title"><span aria-hidden="true">🔍</span><h5><?= $pageTitles[$page] ?></h5></div></header>
+    <form class="search-form mb-3">
+        <input aria-label="搜尋帳號" name="q" class="form-control" placeholder="輸入使用者帳號" value="<?= htmlspecialchars($query) ?>">
+        <button class="thread-button dark">搜尋</button>
     </form>
 
     <?php if ($query !== ''): ?>
@@ -27,7 +27,7 @@ $results = $userService->searchUsers($query);
             <?php foreach ($results as $row): ?>
                 <?php $name = $row['username']; ?>
                 <a href="profile.php?u=<?= urlencode($name) ?>" class="text-decoration-none text-dark">
-                    <div class="d-flex align-items-center p-2 bg-white border rounded mb-2" style="max-width: 500px;">
+                    <div class="d-flex align-items-center p-2 bg-white border rounded mb-2">
                         <img src="<?= htmlspecialchars(S3Images::url($row['avatar'] ?? 'img/avatar.png')) ?>" width="40" height="40" class="rounded-circle me-3" style="object-fit: cover;">
                         <strong>@<?= htmlspecialchars($name) ?></strong> <?= reportBadge($row) ?>
                     </div>

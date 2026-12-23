@@ -33,16 +33,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <?php include 'partials/head.php'; ?>
 </head>
-<body class="bg-light">
-<div class="container py-4 d-flex">
+<body>
+<div class="app-shell app-page">
     <?php include 'partials/sidebar.php'; ?>
 
-    <div class="content flex-grow-1">
-        <h5 class="fw-normal">✏️ 編輯個人資料</h5>
+    <div class="content page-content page-profile_edit">
+        <header class="feed-header"><div class="feed-title"><span aria-hidden="true">✏️</span><h5><?= $pageTitles[$page] ?></h5></div><a class="thread-button" href="profile.php">返回</a></header>
         <?php if ($error): ?>
-            <div class="alert alert-danger" style="max-width: 600px;"><?= htmlspecialchars($error) ?></div>
+            <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
         <?php endif; ?>
-        <form method="post" enctype="multipart/form-data" class="card p-4 shadow-sm" style="max-width: 600px;">
+        <form method="post" enctype="multipart/form-data" class="card p-4 shadow-sm">
             <div class="mb-3">
                 <label class="form-label">目前大頭照</label><br>
                 <img src="<?= htmlspecialchars(S3Images::url($avatar)) ?>" style="width:80px; height:80px; border-radius:50%; object-fit:cover;">

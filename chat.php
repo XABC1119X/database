@@ -37,7 +37,7 @@ foreach ($chat as $message) {
 <head>
     <?php include 'partials/head.php'; ?>
     <style>
-        .dm-chat-box{max-width:650px;height:470px;overflow-y:auto;}
+
         .dm-row{display:flex;width:100%;margin:10px 0;}
         .dm-row.dm-mine{justify-content:flex-end;}
         .dm-row.dm-theirs{justify-content:flex-start;}
@@ -53,39 +53,41 @@ foreach ($chat as $message) {
         .dm-recalled .dm-bubble{background:transparent;color:#606870;font-size:13px;border:1px dashed #ced4da}
         .dm-recalled .dm-notice{font-style:italic}
         .content{min-width:0}
-        .dm-chat-box{height:min(55dvh,520px)}
+
     </style>
 </head>
-<body class="bg-light">
-<div class="container py-4 d-flex">
+<body>
+<div class="app-shell app-page">
     <?php include 'partials/sidebar.php'; ?>
-    <div class="content flex-grow-1">
-        <div class="d-flex align-items-center mb-3">
-            <a href="message.php" class="btn btn-sm btn-outline-secondary me-2">← 返回</a>
+    <div class="content page-content page-chat">
+        <div class="feed-header chat-header">
+            <a href="message.php" class="thread-button">← 返回</a>
             <?php if (!$room['group']): ?>
-            <img src="<?= htmlspecialchars(S3Images::url($otherUser['avatar'] ?? 'img/avatar.png')) ?>" width="42" height="42" class="rounded-circle me-2" style="object-fit: cover;">
+            <a href="profile.php?u=<?= urlencode($other) ?>" aria-label="查看個人檔案">
+            <img src="<?= htmlspecialchars(S3Images::url($otherUser['avatar'] ?? 'img/avatar.png')) ?>" width="42" height="42" class="rounded-circle" alt="" style="object-fit: cover;">
+            </a>
             <?php endif; ?>
             <div>
-                <h5 class="fw-normal mb-0"><?= $room['group'] ? '群組 · ' : '' ?><?= htmlspecialchars($room['title']) ?> <?= reportBadge($otherUser) ?></h5>
+                <h5 class="fw-bold mb-0"><?= $room['group'] ? '群組 · ' : '' ?><?= htmlspecialchars($room['title']) ?> <?= reportBadge($otherUser) ?></h5>
                 <?php if ($room['group']): ?>
                     <?php $members = $chatService->members($user, $room['group']); ?>
                     <details class="small"><summary>成員（<?= count($members) ?>）</summary>
                         <?= htmlspecialchars('@' . implode('、@', $members)) ?>
                     </details>
                 <?php endif; ?>
-                <div class="text-muted small">你目前是 @<?= htmlspecialchars($user) ?>，每 2 秒自動更新</div>
+
             </div>
         </div>
 
 
         <?php if (!$canChat): ?>
-            <div class="alert alert-warning" style="max-width: 650px;">
+            <div class="alert alert-warning">
                 你目前沒有追蹤 @<?= htmlspecialchars($other) ?>，所以只能看既有訊息，不能傳送訊息。若要傳送訊息，請先到對方個人頁追蹤。
                 <a class="btn btn-sm btn-dark ms-2" href="profile.php?u=<?= urlencode($other) ?>">去追蹤</a>
             </div>
         <?php endif; ?>
 
-        <div id="chatBox" class="dm-chat-box border rounded p-3 mb-3 bg-white">
+        <div id="chatBox" class="dm-chat-box">
             <?php if (empty($chat)): ?>
                 <div id="emptyState" class="text-muted text-center my-4">
                     <?php if ($canChat): ?>
@@ -120,16 +122,16 @@ foreach ($chat as $message) {
         </div>
 
         <div id="recallError" class="text-danger small mb-2" role="alert"></div>
-        <form id="sendForm" method="post" enctype="multipart/form-data" action="api/send_message.php" autocomplete="off" style="max-width:650px;">
+        <form id="sendForm" method="post" enctype="multipart/form-data" action="api/send_message.php" autocomplete="off">
             <input type="hidden" name="csrf" value="<?= formToken() ?>">
             <input type="hidden" name="<?= $room['group'] ? 'g' : 'u' ?>" value="<?= htmlspecialchars((string)($room['group'] ?: $other)) ?>">
             <div class="input-group">
                 <button class="btn btn-outline-secondary" type="button" id="pick" <?= $canChat ? '' : 'disabled' ?>>圖片</button>
-                <input id="msgInput" name="msg" class="form-control" placeholder="<?= $canChat ? '輸入訊息...' : '先追蹤對方才能傳訊息' ?>" <?= $canChat ? '' : 'disabled' ?>>
+                <input aria-label="訊息" id="msgInput" name="msg" class="form-control" placeholder="<?= $canChat ? '輸入訊息...' : '先追蹤對方才能傳訊息' ?>" <?= $canChat ? '' : 'disabled' ?>>
                 <button id="send" class="btn btn-dark" <?= $canChat ? '' : 'disabled' ?>>送出</button>
             </div>
             <input hidden type="file" name="image_file" id="photo" accept="image/jpeg,image/png,image/webp,image/gif">
-            <div class="small text-muted mt-1">JPG、PNG、GIF、WebP，最大 5 MB</div>
+            <div class="small text-muted mt-1 file-hint">JPG、PNG、GIF、WebP，最大 5 MB</div>
             <div id="preview" hidden><img alt="待傳圖片" style="height:80px;max-width:70%;object-fit:contain"><button type="button" class="btn btn-sm">移除圖片</button></div>
             <div id="syncError" role="status" class="small text-muted"></div>
             <div role="alert" id="sendError"  class="text-danger small mt-2"></div>

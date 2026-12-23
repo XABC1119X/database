@@ -28,16 +28,13 @@ $groups = $chatService->groups($user);
 <!DOCTYPE html>
 <html>
 <head><?php include 'partials/head.php'; ?></head>
-<body class="bg-light">
-<div class="container py-4 d-flex">
+<body>
+<div class="app-shell app-page">
 <?php include 'partials/sidebar.php'; ?>
-<div class="content flex-grow-1">
-    <h5 class="fw-normal">💬 私訊</h5>
-    <div class="alert alert-secondary small" style="max-width: 650px;">
-        目前登入：<strong>@<?= htmlspecialchars($user) ?></strong><br>
-           </div>
-
-    <section style="max-width:500px">
+<div class="content page-content page-message">
+    <header class="feed-header"><div class="feed-title"><span aria-hidden="true">💬</span><h5><?= $pageTitles[$page] ?></h5></div>
+        <a href="search.php" class="thread-button">搜尋用戶</a></header>
+    <section>
         <details class="bg-white border rounded p-3 mb-3" <?= $error ? 'open' : '' ?>>
             <summary class="fw-bold">＋ 建立群組</summary>
             <?php if ($error): ?><p role="alert" class="text-danger"><?= htmlspecialchars($error) ?></p><?php endif; ?>
@@ -71,7 +68,7 @@ $groups = $chatService->groups($user);
         <?php foreach ($chat_users as $name): ?>
             <?php if (!isset($users[$name])) { continue; } ?>
             <a href="chat.php?u=<?= urlencode($name) ?>" class="text-decoration-none text-dark">
-                <div class="d-flex align-items-center justify-content-between p-2 bg-white border rounded mb-2" style="max-width: 500px;">
+                <div class="d-flex align-items-center justify-content-between p-2 bg-white border rounded mb-2">
                     <div class="d-flex align-items-center">
                         <img src="<?= htmlspecialchars(S3Images::url($users[$name]['avatar'] ?? 'img/avatar.png')) ?>" width="40" height="40" class="rounded-circle me-3" style="object-fit: cover;">
                         <div>
@@ -92,7 +89,7 @@ $groups = $chatService->groups($user);
         <?php foreach ($allowed_users as $name): ?>
             <?php if ($name === $user || !isset($users[$name])) { continue; } ?>
             <a href="chat.php?u=<?= urlencode($name) ?>" class="text-decoration-none text-dark">
-                <div class="d-flex align-items-center justify-content-between p-2 bg-white border rounded mb-2" style="max-width: 500px;">
+                <div class="d-flex align-items-center justify-content-between p-2 bg-white border rounded mb-2">
                     <div class="d-flex align-items-center">
                         <img src="<?= htmlspecialchars(S3Images::url($users[$name]['avatar'] ?? 'img/avatar.png')) ?>" width="40" height="40" class="rounded-circle me-3" style="object-fit: cover;">
                         <strong>@<?= htmlspecialchars($name) ?></strong> <?= reportBadge($users[$name] ?? null) ?>

@@ -27,27 +27,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <?php include 'partials/head.php'; ?>
 </head>
-<body class="bg-light">
-<div class="container py-4 d-flex">
+<body>
+<div class="app-shell app-page">
     <?php include 'partials/sidebar.php'; ?>
 
-    <div class="content">
-        <h3 class="fw-normal">➕ 新增貼文</h3>
+    <div class="content page-content page-new_post">
+        <header class="feed-header"><div class="feed-title"><span aria-hidden="true">＋</span><h5><?= $pageTitles[$page] ?></h5></div></header>
         <?php if ($error): ?>
             <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
         <?php endif; ?>
-        <div class="card p-3 shadow-sm" style="max-width: 620px;">
+        <div class="card p-3 shadow-sm">
             <form method="post" enctype="multipart/form-data">
                 <textarea name="message" class="form-control mb-3" rows="5" placeholder="輸入貼文內容，或只上傳圖片..."></textarea>
                 <label class="form-label small text-muted">上傳圖片（可選，JPG / PNG / GIF / WEBP，5MB 以下）</label>
                 <input type="file" name="image_file" accept="image/*" class="form-control mb-3">
                 <div class="d-flex gap-2">
-                    <button type="submit" class="btn btn-success">發佈</button>
-                    <a href="index.php" class="btn btn-secondary">取消</a>
+                    <button type="submit" class="thread-button dark">發佈</button>
+                    <a href="index.php" class="thread-button">取消</a>
                 </div>
             </form>
         </div>
-        <p class="text-muted small mt-3">新增貼文。</p>
+
     </div>
 </div>
 </body>

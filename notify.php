@@ -13,16 +13,16 @@ $notificationService->markAllRead($user);
 <head>
     <?php include 'partials/head.php'; ?>
 </head>
-<body class="bg-light">
-<div class="container py-4 d-flex">
+<body>
+<div class="app-shell app-page">
     <?php include 'partials/sidebar.php'; ?>
-    <div class="content flex-grow-1">
-        <h5 class="fw-normal">❤️ 通知中心</h5>
+    <div class="content page-content page-notify">
+        <header class="feed-header"><div class="feed-title"><span aria-hidden="true">❤️</span><h5><?= $pageTitles[$page] ?></h5></div></header>
         <?php if (empty($notifies)): ?>
             <p class="text-muted">目前沒有新通知</p>
         <?php else: ?>
             <?php foreach (array_reverse($notifies) as $n): ?>
-                <div class="alert alert-light border d-flex justify-content-between">
+                <div class="notification-row">
                     <div><?= htmlspecialchars($n['msg'] ?? '') ?></div>
                     <small class="text-muted"><?= htmlspecialchars($n['time'] ?? '') ?></small>
                 </div>

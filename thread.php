@@ -55,17 +55,16 @@ $avatar = $users[$postUser]['avatar'] ?? 'img/avatar.png';
 <div class="app-shell app-shell-simple">
     <?php include 'partials/sidebar.php'; ?>
 
-    <main class="content thread-content">
+    <main class="content page-content thread-content">
+        <header class="feed-header">
+            <div class="feed-title"><span aria-hidden="true">🧵</span><h5>對話串</h5></div>
+            <a href="index.php" class="thread-button">返回首頁</a>
+        </header>
         <?php if ($error): ?>
             <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
         <?php endif; ?>
 
-        <div class="d-flex align-items-center mb-3">
-            <a href="index.php" class="btn btn-sm btn-outline-secondary me-2">← 返回</a>
-            <h5 class="fw-normal mb-0">🧵 對話串</h5>
-        </div>
-
-        <div class="card mb-3 p-3 border-dark">
+        <div class="card mb-3 p-3">
             <div class="d-flex align-items-center mb-2">
                 <a href="profile.php?u=<?= urlencode($postUser) ?>">
                     <img src="<?= htmlspecialchars(S3Images::url($avatar)) ?>" class="me-2" style="width:44px; height:44px; border-radius:50%; object-fit:cover;">
@@ -78,7 +77,7 @@ $avatar = $users[$postUser]['avatar'] ?? 'img/avatar.png';
 
             <p><?= nl2br(htmlspecialchars($post['message'] ?? '')) ?></p>
             <?php if (!empty($post['image'] ?? '')): ?>
-                <img src="<?= htmlspecialchars(S3Images::url($post['image'])) ?>" class="img-fluid rounded" style="max-width:360px">
+                <img src="<?= htmlspecialchars(S3Images::url($post['image'])) ?>" class="post-image mt-0">
             <?php endif; ?>
 
             <?= deleteButton($post, $user, $postId) ?>
@@ -134,7 +133,7 @@ $avatar = $users[$postUser]['avatar'] ?? 'img/avatar.png';
                 </div>
                 <p><?= nl2br(htmlspecialchars($reply['message'] ?? '')) ?></p>
                 <?php if (!empty($reply['image'] ?? '')): ?>
-                    <img src="<?= htmlspecialchars(S3Images::url($reply['image'])) ?>" class="img-fluid rounded" style="max-width:300px">
+                    <img src="<?= htmlspecialchars(S3Images::url($reply['image'])) ?>" class="post-image mt-0">
                 <?php endif; ?>
                 <?= deleteButton($reply, $user, $postId) ?>
                 <a href="thread.php?id=<?= (int)$reply['id'] ?>" class="small">查看對話</a>

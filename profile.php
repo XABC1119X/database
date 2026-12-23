@@ -71,22 +71,28 @@ $userPosts = $postService->getUserPosts($target);
 <head>
     <?php include 'partials/head.php'; ?>
 </head>
-<body class="bg-light">
-<div class="container py-4 d-flex">
+<body>
+<div class="app-shell app-page">
     <?php include 'partials/sidebar.php'; ?>
 
-    <div class="content flex-grow-1">
-        <h5 class="fw-normal">👤 個人檔案</h5>
-        <div class="card shadow-sm p-4 rounded-4 mb-4">
+    <div class="content page-content page-profile">
+        <header class="feed-header"><div class="feed-title"><span aria-hidden="true">👤</span><h5><?= $pageTitles[$page] ?></h5></div>
+                <?php if ($is_self && $viewer): ?>
+                    <div class="header-actions">
+                        <a class="thread-button" href="profile_edit.php">編輯</a>
+                        <a class="thread-button mobile-logout" href="logout.php">登出</a>
+                    </div>
+                <?php endif; ?></header>
+        <div class="profile-summary">
             <?php if ($error): ?><div class="alert alert-danger" role="alert"><?= htmlspecialchars($error) ?></div><?php endif; ?>
             <?php if ($notice): ?><div class="alert alert-success" role="status"><?= htmlspecialchars($notice) ?></div><?php endif; ?>
             <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
-                <div class="d-flex align-items-center">
-                    <img src="<?= htmlspecialchars(S3Images::url($avatar)) ?>" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover;" class="me-3">
+                <div class="profile-person">
+                    <img src="<?= htmlspecialchars(S3Images::url($avatar)) ?>" class="profile-avatar" alt="">
                     <div>
                         <h4 class="fw-bold"><?= htmlspecialchars($target) ?> <?= reportBadge($info) ?></h4>
-                        <p class="text-muted">@<?= htmlspecialchars($target) ?></p>
-                        <p><?= htmlspecialchars($bio) ?></p>
+
+                        <p class="profile-bio"><?= htmlspecialchars($bio) ?></p>
                         <small class="text-muted"><?= htmlspecialchars($gender) ?>｜<?= $fans ?> 位粉絲</small>
                     </div>
                 </div>
@@ -125,13 +131,18 @@ $userPosts = $postService->getUserPosts($target);
                 </form>
             </section>
         <?php endif; ?>
-        <h6>📝 <?= htmlspecialchars($target) ?> 的貼文</h6>
+        <h6 class="section-label">貼文 <span><?= count($userPosts) ?></span></h6>
+        <?php if (!$userPosts): ?><p class="feed-empty">目前沒有貼文。</p><?php endif; ?>
         <?php foreach ($userPosts as $post): ?>
-            <div class="card mb-3 p-3">
-                <?= deleteButton($post, $viewer, 0, $target) ?>
+            <div class="profile-post">
+                <div class="post-meta">
+                    <a class="post-user" href="thread.php?id=<?= (int)$post['id'] ?>"><?= !empty($post['parent_id']) ? '回覆' : '貼文' ?></a>
+                    <span class="post-time"><?= htmlspecialchars($post['time'] ?? '') ?></span>
+                    <?= deleteButton($post, $viewer, 0, $target) ?>
+                </div>
                     <p><?= nl2br(htmlspecialchars($post['message'] ?? '')) ?></p>
                 <?php if (!empty($post['image'] ?? '')): ?>
-                    <img src="<?= htmlspecialchars(S3Images::url($post['image'])) ?>" class="img-fluid rounded" style="max-width:300px">
+                    <img src="<?= htmlspecialchars(S3Images::url($post['image'])) ?>" class="post-image mt-0">
                 <?php endif; ?>
                 <div class="mt-2 text-muted small">❤️ <?= (int) ($post['likes'] ?? 0) ?> 喜歡 ｜ <a href="thread.php?id=<?= (int) $post['id'] ?>" class="text-muted">💬 <?= (int) ($post['reply_count'] ?? 0) ?> 回覆</a></div>
                 <div class="mt-2 ps-2 border-start">

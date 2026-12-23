@@ -4,35 +4,43 @@ if (!isset($notificationService)) {
     $notificationService = new NotificationService();
 }
 
-$is_self = !isset($_GET['u']) || $_GET['u'] === (currentUser() ?? null);
 $user = currentUser();
 $hasNewNotify = $user ? $notificationService->hasUnread($user) : false;
 ?>
 <nav class="sidebar" aria-label="主要選單">
+    <h1 title="Threads Clone">⚔︎</h1>
     <ul>
-        <h1 title="Threads Clone">⚔︎</h1>
-        <li><a href="index.php"><span class="nav-icon">🏠</span><span class="nav-label">首頁</span></a></li>
-        <?php if ($user): ?>
-            <?php if ($is_self): ?>
-                <li><a href="profile.php"><span class="nav-icon">👤</span><span class="nav-label">我的貼文</span></a></li>
-                <li><a href="profile_edit.php"><span class="nav-icon">⚙️</span><span class="nav-label">編輯檔案</span></a></li>
-            <?php else: ?>
-                <li><a href="profile.php?u=<?= htmlspecialchars($_GET['u']) ?>"><span class="nav-icon">👤</span><span class="nav-label">檢視使用者</span></a></li>
-            <?php endif; ?>
-        <?php else: ?>
-            <li><a href="login.php"><span class="nav-icon">👤</span><span class="nav-label">登入 / 註冊</span></a></li>
-        <?php endif; ?>
-        <li><a href="search.php"><span class="nav-icon">🔍</span><span class="nav-label">搜尋</span></a></li>
-        <li><a href="message.php"><span class="nav-icon">💬</span><span class="nav-label">訊息</span></a></li>
-        <li>
-            <a href="notify.php">
-                <span class="nav-icon">❤️</span>
-                <span class="nav-label">通知<?= $hasNewNotify ? " <strong style='color:#ff2d55'>●</strong>" : "" ?></span>
-            </a>
-        </li>
-        <?php if ($user): ?>
-            <li><a href="logout.php"><span class="nav-icon">🚪</span><span class="nav-label">登出</span></a></li>
-        <?php endif; ?>
-        <li><a href="new_post.php" class="primary-nav pop-button" data-target="#newPostModal" role="button"><span class="nav-icon">＋</span><span class="nav-label">新增貼文</span></a></li>
+        <?php
+        $links = [
+            'index.php' => ['🏠', '首頁'],
+            'search.php' => ['🔍', '搜尋'],
+            'new_post.php' => ['＋', '新增貼文'],
+            'message.php' => ['💬', '訊息'],
+            'notify.php' => ['❤️', '通知'],
+        ];
+        if ($user) {
+            $links['profile.php'] = ['👤', '我的貼文'];
+            $links['profile_edit.php'] = ['⚙️', '編輯檔案'];
+            $links['logout.php'] = ['🚪', '登出'];
+        } else {
+            $links['login.php'] = ['👤', '登入 / 註冊'];
+        }
+        if ($page === 'chat.php' && !empty($other)) {
+            $links['profile.php?u=' . urlencode($other)] = ['👤', '檢視使用者'];
+        }
+        foreach ($links as $href => [$icon, $label]):
+            $active = $page === $href || ($page === 'chat.php' && $href === 'message.php');
+            $compose = $href === 'new_post.php';
+            $unread = $href === 'notify.php' && $hasNewNotify;
+        ?>
+            <li class="<?= $compose ? 'nav-compose' : '' ?><?= (in_array($href, ['profile_edit.php', 'logout.php'], true) || str_starts_with($href, 'profile.php?')) ? ' nav-secondary' : '' ?>">
+                <a href="<?= $href ?>" <?= $active ? 'aria-current="page"' : '' ?>
+                   aria-label="<?= $label ?><?= $unread ? '，有未讀通知' : '' ?>" title="<?= $label ?>"
+                   <?php if ($compose): ?>class="primary-nav pop-button" data-target="#newPostModal"<?php endif; ?>>
+                    <span class="nav-icon<?= $unread ? ' unread' : '' ?>" aria-hidden="true"><?= $icon ?></span>
+                    <span class="nav-label"><?= $label ?></span>
+                </a>
+            </li>
+        <?php endforeach; ?>
     </ul>
 </nav>
