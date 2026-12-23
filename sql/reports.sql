@@ -1,0 +1,15 @@
+CREATE TABLE IF NOT EXISTS report_state (
+  username VARCHAR(50) NOT NULL PRIMARY KEY,
+  report_round INT UNSIGNED NOT NULL DEFAULT 1,
+  flagged TINYINT(1) NOT NULL DEFAULT 0,
+  FOREIGN KEY (username) REFERENCES users(username) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS user_reports (
+  target_user VARCHAR(50) NOT NULL,
+  request_id CHAR(32) NOT NULL,
+  reporter VARCHAR(50) NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (target_user, request_id),
+  FOREIGN KEY (target_user) REFERENCES report_state(username) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

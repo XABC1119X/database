@@ -810,3 +810,18 @@ textarea {
     font-size: 18px;
     margin-top: 18px;
 }
+
+.report-badge {
+    display: inline-block;
+    padding: .25rem .55rem;
+    border-radius: 999px;
+    border: 1px solid #f4bf88;
+    background: #fff3e4;
+    color: #873b0c;
+    line-height: 1.25;
+    font-size: .75rem;
+    font-weight: 600;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+.post-meta { flex-wrap: wrap; }

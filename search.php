@@ -29,7 +29,7 @@ $results = $userService->searchUsers($query);
                 <a href="profile.php?u=<?= urlencode($name) ?>" class="text-decoration-none text-dark">
                     <div class="d-flex align-items-center p-2 bg-white border rounded mb-2" style="max-width: 500px;">
                         <img src="<?= htmlspecialchars(S3Images::url($row['avatar'] ?? 'img/avatar.png')) ?>" width="40" height="40" class="rounded-circle me-3" style="object-fit: cover;">
-                        <strong>@<?= htmlspecialchars($name) ?></strong>
+                        <strong>@<?= htmlspecialchars($name) ?></strong> <?= reportBadge($row) ?>
                     </div>
                 </a>
             <?php endforeach; ?>

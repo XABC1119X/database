@@ -24,7 +24,7 @@ final class S3Images
 
     private static function object(string $key): array
     {
-        if (!preg_match('~\Auploads/(avatars|posts)/[a-zA-Z0-9_-]+\.(jpg|jpeg|png|gif|webp)\z~i', $key)) {
+        if (!preg_match('~\Auploads/(avatars|posts|chat)/[a-zA-Z0-9_-]+\.(jpg|jpeg|png|gif|webp)\z~i', $key)) {
             throw new InvalidArgumentException('圖片路徑無效');
         }
         return ['Bucket' => getenv('S3_BUCKET'), 'Key' => $key];

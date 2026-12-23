@@ -115,6 +115,9 @@ if ($user) {
             <img src="<?= htmlspecialchars(S3Images::url($currentAvatar)) ?>" class="avatar" alt="目前使用者">
             <div class="composer-main">
                 <?php if ($user): ?>
+                    <?php if (!empty($users[$user]['flagged'])): ?>
+                        <a class="d-block mb-2 small" href="profile.php#reflection"><?= reportBadge($users[$user]) ?> 前往反省專區</a>
+                    <?php endif; ?>
                     <button type="button" class="composer-trigger pop-button" data-target="#newPostModal">有什麼新鮮事？</button>
                     <div class="composer-tools">
                         <span>可以上傳圖片、發佈貼文、和朋友互動</span>

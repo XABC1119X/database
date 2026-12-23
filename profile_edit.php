@@ -46,6 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="mb-3">
                 <label class="form-label">目前大頭照</label><br>
                 <img src="<?= htmlspecialchars(S3Images::url($avatar)) ?>" style="width:80px; height:80px; border-radius:50%; object-fit:cover;">
+                <?= reportBadge($info) ?>
             </div>
             <div class="mb-3">
                 <label class="form-label">上傳新大頭照</label>

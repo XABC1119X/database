@@ -4,28 +4,27 @@ require_once __DIR__ . '/../bootstrap.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
+header('Cache-Control: no-store');
 try {
     $user = requireLogin();
-    $other = $_GET['u'] ?? '';
-    $afterId = max(0, (int)($_GET['after_id'] ?? 0));
-
-    $userService = new UserService();
-    if ($other === '' || $other === $user || !$userService->userExists($other)) {
-        http_response_code(400);
-        echo json_encode(['ok' => false, 'error' => '聊天室對象不存在']);
-        exit();
+    $service = new ChatService();
+    $room = $service->room($user, $_GET);
+    $after = max(0, (int)($_GET['after_id'] ?? 0));
+    $messages = [];
+    $recalled = [];
+    foreach ($service->messages($user, $room, $after, true) as $row) {
+        if ((int)$row['id'] <= $after) {
+            $recalled[] = (int)$row['id'];
+        } else {
+            $messages[] = $row;
+        }
     }
-
-    $chatService = new ChatService();
-    $messages = $chatService->getConversationAfterId($user, $other, $afterId);
-
-    echo json_encode([
-        'ok' => true,
-        'messages' => $messages,
-        'last_id' => empty($messages) ? $afterId : (int)end($messages)['id'],
-        'can_chat' => $chatService->canChat($user, $other),
-    ], JSON_UNESCAPED_UNICODE);
+    echo json_encode(['ok' => true, 'messages' => $messages, 'recalled' => $recalled, 'can_chat' => $room['can']]);
+ } catch (DomainException $e) {
+    http_response_code(403);
+    echo json_encode(['ok' => false, 'error' => $e->getMessage()]);
 } catch (Throwable $e) {
+    error_log('Chat failed: ' . get_class($e));
     http_response_code(500);
-    echo json_encode(['ok' => false, 'error' => $e->getMessage()], JSON_UNESCAPED_UNICODE);
+    echo json_encode(['ok' => false, 'error' => '聊天室暫時無法使用，請稍後再試。']);
 }

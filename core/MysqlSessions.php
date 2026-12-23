@@ -2,11 +2,16 @@
 declare(strict_types=1);
 
 // All workers must use the same MySQL writer. Release locks at session_write_close().
-final class MysqlSessions implements SessionHandlerInterface, SessionUpdateTimestampHandlerInterface
+final class MysqlSessions implements SessionHandlerInterface, SessionIdInterface, SessionUpdateTimestampHandlerInterface
 {
     private ?string $lock = null;
 
     public function __construct(private PDO $db, private int $ttl = 1800) {}
+
+    public function create_sid(): string
+    {
+        return bin2hex(random_bytes(32));
+    }
 
     private function run(string $sql, array $params): PDOStatement
     {

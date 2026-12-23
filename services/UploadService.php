@@ -36,7 +36,7 @@ class UploadService
             throw new RuntimeException('只支援 JPG、PNG、GIF、WEBP 圖片。');
         }
 
-        if (!in_array($folder, ['avatars', 'posts'], true)) {
+        if (!in_array($folder, ['avatars', 'posts', 'chat'], true)) {
             throw new RuntimeException('不支援此圖片分類。');
         }
         $key = 'uploads/' . $folder . '/' . date('YmdHis') . '_' . bin2hex(random_bytes(8)) . '.' . self::ALLOWED_MIME[$mime];

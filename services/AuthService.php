@@ -19,7 +19,7 @@ class AuthService
             return '❗密碼錯誤';
         }
 
-        $this->signIn($username);
+        $this->signIn($user['username']);
 
         return null;
     }

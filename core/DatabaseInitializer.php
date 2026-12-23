@@ -36,7 +36,16 @@ class DatabaseInitializer
     {
 
         self::ensureBaseTables($pdo);
-
+        if (!self::columnExists($pdo, 'chat_messages', 'group_id')) {
+            $pdo->exec('ALTER TABLE chat_messages
+  MODIFY receiver VARCHAR(50) NULL,
+  ADD group_id INT UNSIGNED NULL,
+  ADD image VARCHAR(500) NULL,
+  ADD request_id CHAR(32) NULL,
+  ADD UNIQUE KEY uq_chat_request (sender, request_id),
+  ADD KEY idx_group_messages (group_id, id),
+  ADD FOREIGN KEY (group_id) REFERENCES chat_groups(id) ON DELETE CASCADE');
+        }
         if (!self::tableExists($pdo, 'posts')) {
             return;
         }

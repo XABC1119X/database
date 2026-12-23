@@ -119,10 +119,29 @@ CREATE TABLE IF NOT EXISTS `notifications` (
 -- ------------------------------------------------------------
 -- 7. chat_messages 
 -- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS chat_groups (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(60) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS chat_members (
+  group_id INT UNSIGNED NOT NULL,
+  username VARCHAR(50) NOT NULL,
+  PRIMARY KEY (group_id, username),
+  FOREIGN KEY (group_id) REFERENCES chat_groups(id) ON DELETE CASCADE,
+  FOREIGN KEY (username) REFERENCES users(username) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `chat_messages` (
   `id`          INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `sender`      VARCHAR(50)  NOT NULL COMMENT '原欄位 from',
-  `receiver`    VARCHAR(50)  NOT NULL,
+  `receiver`    VARCHAR(50) NULL,
+  group_id INT UNSIGNED NULL,
+  image VARCHAR(500) NULL,
+  request_id CHAR(32) NULL,
+  UNIQUE KEY uq_chat_request (sender, request_id),
+  KEY idx_group_messages (group_id, id),
+  FOREIGN KEY (group_id) REFERENCES chat_groups(id) ON DELETE CASCADE,
   `text`        TEXT         NOT NULL,
   `created_at`  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '原欄位 time',
   PRIMARY KEY (`id`),
@@ -149,3 +168,19 @@ CREATE TABLE IF NOT EXISTS `chat_messages` (
 -- posts 1──N posts 
 -- posts 1──N post_comments
 -- ============================================================
+
+CREATE TABLE IF NOT EXISTS report_state (
+  username VARCHAR(50) NOT NULL PRIMARY KEY,
+  report_round INT UNSIGNED NOT NULL DEFAULT 1,
+  flagged TINYINT(1) NOT NULL DEFAULT 0,
+  FOREIGN KEY (username) REFERENCES users(username) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS user_reports (
+  target_user VARCHAR(50) NOT NULL,
+  request_id CHAR(32) NOT NULL,
+  reporter VARCHAR(50) NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (target_user, request_id),
+  FOREIGN KEY (target_user) REFERENCES report_state(username) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

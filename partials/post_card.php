@@ -17,6 +17,8 @@ function renderPostCard(array $post, array $users, ?string $currentUser): string
             <div class="post-main">
                 <div class="post-meta">
                     <a href="profile.php?u=<?= urlencode($postUser) ?>" class="post-user">@<?= htmlspecialchars($postUser) ?></a>
+                    <?= reportBadge($users[$postUser] ?? null) ?>
+                    <?= deleteButton($post, $currentUser) ?>
                     <span class="post-time"><?= htmlspecialchars($timestamp) ?></span>
                 </div>
 
@@ -63,10 +65,11 @@ function renderPostCard(array $post, array $users, ?string $currentUser): string
                             <div class="reply-preview-item small">
                                 <a href="profile.php?u=<?= urlencode($reply['user']) ?>" class="fw-bold">@<?= htmlspecialchars($reply['user']) ?></a>
                                 <?= htmlspecialchars($reply['message'] ?? '') ?>
+                            <?= deleteButton($reply, $currentUser) ?>
                             </div>
                         <?php endforeach; ?>
                         <?php foreach ($post['comments'] ?? [] as $c): ?>
-                            <div class="reply-preview-item small text-muted">💬 <?= htmlspecialchars($c) ?></div>
+                            <div class="reply-preview-item small text-muted">💬 <?= htmlspecialchars('@' . $c['username'] . ': ' . $c['content']) ?> <?= deleteButton($c, $currentUser) ?></div>
                         <?php endforeach; ?>
                         <?php if ((int) ($post['reply_count'] ?? 0) > 3): ?>
                             <a href="thread.php?id=<?= $postId ?>" class="small text-muted text-decoration-none">查看全部回覆</a>

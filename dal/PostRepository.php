@@ -211,15 +211,20 @@ class PostRepository
     private function getComments(int $postId): array
     {
         $stmt = $this->db->prepare(
-            'SELECT username, content FROM post_comments WHERE post_id = ? ORDER BY created_at ASC, id ASC'
+            'SELECT id, username, content FROM post_comments WHERE post_id = ? ORDER BY created_at ASC, id ASC'
         );
         $stmt->execute([$postId]);
-        $rows = $stmt->fetchAll();
-        $comments = [];
-        foreach ($rows as $row) {
-            $comments[] = '@' . $row['username'] . ': ' . $row['content'];
-        }
+        return $stmt->fetchAll();
+    }
 
-        return $comments;
+    public function deleteOwn(int $id, string $user, bool $legacy): bool
+    {
+        // fk_posts_parent cascades through replies, including other authors' replies.
+        $sql = $legacy
+            ? 'DELETE FROM post_comments WHERE id = ? AND username = ?'
+            : 'DELETE FROM posts WHERE id = ? AND username = ?';
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([$id, $user]);
+        return $stmt->rowCount() === 1;
     }
 }

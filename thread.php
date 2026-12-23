@@ -71,7 +71,7 @@ $avatar = $users[$postUser]['avatar'] ?? 'img/avatar.png';
                     <img src="<?= htmlspecialchars(S3Images::url($avatar)) ?>" class="me-2" style="width:44px; height:44px; border-radius:50%; object-fit:cover;">
                 </a>
                 <div>
-                    <a href="profile.php?u=<?= urlencode($postUser) ?>" class="text-decoration-none fw-bold">@<?= htmlspecialchars($postUser) ?></a><br>
+                    <a href="profile.php?u=<?= urlencode($postUser) ?>" class="text-decoration-none fw-bold">@<?= htmlspecialchars($postUser) ?></a> <?= reportBadge($users[$postUser] ?? null) ?><br>
                     <small class="text-muted"><?= htmlspecialchars($post['time'] ?? '') ?></small>
                 </div>
             </div>
@@ -81,6 +81,7 @@ $avatar = $users[$postUser]['avatar'] ?? 'img/avatar.png';
                 <img src="<?= htmlspecialchars(S3Images::url($post['image'])) ?>" class="img-fluid rounded" style="max-width:360px">
             <?php endif; ?>
 
+            <?= deleteButton($post, $user, $postId) ?>
             <div class="mt-2">
                 <?php if ($user): ?>
                     <form method="post" class="d-inline">
@@ -106,6 +107,11 @@ $avatar = $users[$postUser]['avatar'] ?? 'img/avatar.png';
             <?php endif; ?>
         </div>
 
+        <?php foreach ($post['comments'] as $c): ?>
+            <div class="card mb-2 p-3"><?= htmlspecialchars('@' . $c['username'] . ': ' . $c['content']) ?>
+                <?= deleteButton($c, $user, $postId) ?>
+            </div>
+        <?php endforeach; ?>
         <h6 class="text-muted mb-3">回覆</h6>
         <?php if (empty($replies)): ?>
             <p class="text-muted">目前還沒有回覆。</p>
@@ -122,7 +128,7 @@ $avatar = $users[$postUser]['avatar'] ?? 'img/avatar.png';
                         <img src="<?= htmlspecialchars(S3Images::url($replyAvatar)) ?>" class="me-2" style="width:36px; height:36px; border-radius:50%; object-fit:cover;">
                     </a>
                     <div>
-                        <a href="profile.php?u=<?= urlencode($replyUser) ?>" class="text-decoration-none fw-bold">@<?= htmlspecialchars($replyUser) ?></a><br>
+                        <a href="profile.php?u=<?= urlencode($replyUser) ?>" class="text-decoration-none fw-bold">@<?= htmlspecialchars($replyUser) ?></a> <?= reportBadge($users[$replyUser] ?? null) ?><br>
                         <small class="text-muted"><?= htmlspecialchars($reply['time'] ?? '') ?></small>
                     </div>
                 </div>
@@ -130,6 +136,8 @@ $avatar = $users[$postUser]['avatar'] ?? 'img/avatar.png';
                 <?php if (!empty($reply['image'] ?? '')): ?>
                     <img src="<?= htmlspecialchars(S3Images::url($reply['image'])) ?>" class="img-fluid rounded" style="max-width:300px">
                 <?php endif; ?>
+                <?= deleteButton($reply, $user, $postId) ?>
+                <a href="thread.php?id=<?= (int)$reply['id'] ?>" class="small">查看對話</a>
                 <div class="mt-1">
                     <?php if ($user): ?>
                         <form method="post" class="d-inline">
@@ -137,7 +145,6 @@ $avatar = $users[$postUser]['avatar'] ?? 'img/avatar.png';
                             <input type="hidden" name="action" value="like">
                             <button type="submit" class="btn btn-outline-danger btn-sm">❤️ <?= (int) ($reply['likes'] ?? 0) ?></button>
                         </form>
-                        <a href="thread.php?id=<?= (int) $reply['id'] ?>" class="btn btn-outline-secondary btn-sm">開啟子串</a>
                     <?php else: ?>
                         <span class="text-muted small">❤️ <?= (int) ($reply['likes'] ?? 0) ?></span>
                     <?php endif; ?>

@@ -11,7 +11,8 @@ class UserRepository
 
     public function findAll(): array
     {
-        $stmt = $this->db->query('SELECT username, avatar, bio, gender FROM users ORDER BY username');
+        $stmt = $this->db->query('SELECT u.username, u.avatar, u.bio, u.gender, s.flagged
+            FROM users u LEFT JOIN report_state s ON s.username = u.username ORDER BY u.username');
         $rows = $stmt->fetchAll();
         $users = [];
         foreach ($rows as $row) {
@@ -23,7 +24,8 @@ class UserRepository
 
     public function findByUsername(string $username): ?array
     {
-        $stmt = $this->db->prepare('SELECT * FROM users WHERE username = ?');
+        $stmt = $this->db->prepare('SELECT u.*, COALESCE(s.report_round, 1) AS report_round, COALESCE(s.flagged, 0) AS flagged
+            FROM users u LEFT JOIN report_state s ON s.username = u.username WHERE u.username = ?');
         $stmt->execute([$username]);
         $row = $stmt->fetch();
 
@@ -54,7 +56,9 @@ class UserRepository
     public function searchByUsername(string $query): array
     {
         $stmt = $this->db->prepare(
-            'SELECT username, avatar, bio, gender FROM users WHERE username LIKE ? ORDER BY username'
+            'SELECT u.username, u.avatar, u.bio, u.gender, s.flagged
+             FROM users u LEFT JOIN report_state s ON s.username = u.username
+             WHERE u.username LIKE ? ORDER BY u.username'
         );
         $stmt->execute(['%' . $query . '%']);
 
