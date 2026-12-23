@@ -1,11 +1,18 @@
-# XABC1119X-php 部署與設定說明
+# XABC1119X 社群網站
 
-本專案使用 PHP、MySQL（本機或 Amazon RDS / Aurora MySQL）與 Amazon S3 圖片儲存，並支援以 MySQL 共享跨主機 Session。
+網站支援貼文、留言、追蹤、私訊、群組聊天及用戶檢舉。PHP 連線至本機 MySQL、Amazon RDS 或 Aurora MySQL，圖片存放在私有 S3 bucket。多台網站主機可共用 MySQL Session。
+
+**升級既有網站時，先更新資料庫，再部署 PHP 程式。** 缺少檢舉資料表會影響登入和使用者查詢。
+
+- [本機開發](#本機開發)
+- [新安裝與舊版升級](#新安裝與舊版升級)
+- [社群功能與驗收](#社群功能與驗收)
+- [部署後驗證](#部署後驗證)
 
 ## 系統需求
 
 - PHP 8.1 以上版本
-- PHP 擴充：`pdo_mysql`、`openssl`、`simplexml`（通常為 `php-xml`）
+- PHP 擴充：`pdo_mysql`、`mbstring`、`openssl`、`simplexml`
 - 部署環境執行：
 
 ```sh
@@ -43,13 +50,36 @@ composer install --no-dev
 
 本機模式下，首次啟動會自動執行建表、migration 與建立範例帳號。
 
+## 新安裝與舊版升級
+
+本機 `local` 模式會自動建表和更新結構。遠端 `iam` 與 `password` 模式停用網頁安裝和自動更新，也不建立範例帳號。以下步驟使用具備建表和修改結構權限的部署帳號，請先備份並在測試環境驗證。
+
+| 情境 | 需要執行的 SQL |
+| --- | --- |
+| 新建遠端資料庫 | 匯入 [schema.sql](sql/schema.sql)，內含群組、私訊與檢舉資料表。腳本會建立並選取 `phptest_social`，使用自訂資料庫名稱時請先調整腳本。 |
+| 舊版私訊尚未支援群組 | 選取網站資料庫，確認 `chat_messages` 尚無 `group_id`、`image`、`request_id` 後執行 [social-upgrade.sql](sql/social-upgrade.sql) 一次。已套用者不需為收回功能重跑。 |
+| 舊版尚未支援檢舉 | 在網站資料庫執行 [reports.sql](sql/reports.sql)，建立 `report_state` 和 `user_reports`。 |
+| 使用 MySQL 共享 Session | 在啟用前另行執行 [008_sessions.sql](sql/008_sessions.sql)，新安裝也需要。 |
+
+升級前請確認 `posts.parent_id`、`post_likes.post_id` 和 `post_comments.post_id` 的外鍵都使用 `ON DELETE CASCADE`，讓刪除貼文時能一併移除回覆與按讚。
+
+### 網站帳號權限
+
+保留既有的網站讀寫權限。若採用逐表授權，請確認下列操作已開放。
+
+| 資料表 | 功能所需權限 |
+| --- | --- |
+| `chat_groups`、`chat_members` | SELECT、INSERT |
+| `chat_messages` | SELECT、INSERT，以及對 `text`、`image` 的 UPDATE |
+| `posts`、`post_comments` | DELETE |
+| `report_state` | SELECT、INSERT、UPDATE |
+| `user_reports` | SELECT、INSERT、DELETE |
+| `sessions`（使用共享 Session 時） | SELECT、INSERT、UPDATE、DELETE |
+
 ## 資料庫設定（RDS MySQL / Aurora MySQL）
 
 ### 事前準備
 
-- `iam` 與 `password` 模式皆會**跳過自動更新並停用網頁安裝**，不會自動建立範例帳號。
-- 請先使用具備權限的管理 / 部署帳號備妥 `phptest_social`，並匯入 `sql/schema.sql`。
-- 若啟用多主機共享 Session（`CAMPUS_SESSION_STORE=mysql`），請另外在資料庫匯入一次 `sql/008_sessions.sql`。
 - 安全群組只對應用程式來源（例如 EC2 Security Group）開放所需 MySQL 連接埠（`3306`）。
 - 從 [AWS 憑證下載頁](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.SSL.html) 取得適用區域的 CA bundle，存放於網站目錄之外（例如 `/etc/ssl/certs/global-bundle.pem`）。
 
@@ -57,10 +87,10 @@ composer install --no-dev
 
 ### 模式 A：IAM 驗證（`DB_AUTH=iam`，正式環境建議）
 
-正式環境請明確指定 `DB_AUTH=iam`，確認 PHP-FPM 或 Apache 實際收到設定。IAM 模式失敗時不會重試密碼登入，資料庫直接使用 EC2 instance profile，請避免另設長期 AWS 金鑰。
+正式環境請明確指定 `DB_AUTH=iam`，確認 PHP-FPM 或 Apache 實際收到設定。IAM 模式失敗時不會重試密碼登入，資料庫直接使用 EC2 instance profile，請避免另設長期 AWS 金鑰，也不要記錄登入 token。
 
 1. 確認資料庫版本支援，並在 RDS 執行個體或 Aurora 叢集啟用 **IAM DB authentication**。
-2. 新資料庫先匯入 `sql/schema.sql`。需更新結構時，從專案目錄使用具備建表與修改結構權限的獨立部署環境 IAM 帳號執行：
+2. 新資料庫先匯入 `sql/schema.sql`。若選擇用 PHP 更新既有資料庫結構，請從專案目錄以獨立的 IAM 部署帳號執行下列指令。完成後不用重跑群組與檢舉升級 SQL。
 
 ```sh
 php -r 'require "core/Database.php"; $cfg = require "config/database.php"; if ($cfg["auth"] !== "iam") exit(1); DatabaseInitializer::migrate(Database::connect());'
@@ -122,15 +152,17 @@ S3_BUCKET=your-bucket-name
 
 - `DB_PASS` 請勿寫入程式碼或提交至 Git。
 - 設定於 `/etc/php-fpm.d/www.conf` 時，請確認檔案權限僅允許管理員與必要服務讀取（例如 `chmod 640`）。
-- 此模式同樣會跳過自動建表與停用網頁安裝，需先手動匯入 `sql/schema.sql`。
+- 首次安裝或升級請依照[新安裝與舊版升級](#新安裝與舊版升級)準備資料庫。
 
 ## 圖片儲存（Amazon S3）
 
-使用 AWS SDK 預設憑證來源（例如 EC2 IAM 角色），允許 `s3:GetObject` 和 `s3:PutObject` 存取該 bucket 的 `uploads/avatars/*`、`uploads/posts/*`，並保持 bucket 為私有。
+使用 AWS SDK 預設憑證來源（例如 EC2 IAM 角色），允許 `s3:GetObject` 和 `s3:PutObject` 存取該 bucket 的 `uploads/avatars/*`、`uploads/posts/*`、`uploads/chat/*`，並保持 bucket 為私有。
 
 網站與搬移工具皆須設定環境變數 `AWS_REGION` 與 `S3_BUCKET`（只填 bucket 名稱）。
 
-### 搬移既有圖片至 S3
+每張圖片上限為 5 MB，支援 JPG、PNG、GIF、WebP。PHP 的 `upload_max_filesize` 至少設為 `5M`，`post_max_size` 建議至少 `8M`，並確認反向代理允許相應大小的請求。聊天圖片的簽名網址有效 30 分鐘，請勿轉傳。
+
+### 搬移既有頭像和貼文圖片至 S3
 
 1. 在原始專案執行預覽：
 
@@ -222,6 +254,26 @@ sudo php-fpm -t && sudo systemctl enable --now php-fpm httpd && sudo systemctl r
 ```
 
 > 若在 Launch Template User Data 中以 `root` 執行 `composer install --no-dev`，請先設定 `export HOME=/root COMPOSER_ALLOW_SUPERUSER=1`。
+
+## 社群功能與驗收
+
+更新所有網站節點並重新整理舊分頁後，用測試帳號驗證以下操作。
+
+| 功能 | 驗收方式 |
+| --- | --- |
+| 貼文與留言 | 只有作者看到刪除按鈕。刪除主貼文或留言時，底下所有回覆與按讚會一起移除。舊版 `post_comments` 留言直接刪除。 |
+| 一對一私訊 | 追蹤對方後可傳送文字、純圖片或圖文。連點送出只出現一則訊息，重新輸入相同文字可以再次送出。 |
+| 群組聊天 | 到「私訊」選擇「建立群組」，輸入名稱並勾選至少兩位已追蹤的朋友。確認成員可收發圖片和文字，非成員無法開啟群組。 |
+| 收回訊息 | 在私訊或群組收回自己的訊息，沒有時間限制。雙方在下一次更新時應看到「已收回訊息」，重新整理後也不再顯示原文。 |
+
+收回會清空文字及圖片路徑，保留訊息編號、寄件者、時間與防重送識別碼。已下載的副本、S3 原檔和仍有效的簽名網址不會被撤銷。刪除貼文或升級網站也不會回溯清除既有通知、私訊分享摘要或歷史重複訊息。
+
+### 檢舉與反省專區
+
+1. 登入後可在其他人的個人檔案點選「檢舉」。同一帳號可重複檢舉，每次確認計入一次。重送同一份表單只算一次。
+2. 首次累積 **6 次**檢舉後，頭像旁顯示「此用戶不老實」。標籤依次數自動顯示，未經人工查核。標註期間暫停受理檢舉。
+3. 只有本人能在個人檔案的「反省專區」輸入 `我錯了` 並送出。文字須完全相符，不能加空格或標點。
+4. 成功後移除標籤，清除本輪紀錄。之後每輪累積 **5 次**就會再次標註。已開啟的其他頁面重新整理後會更新。
 
 ## 部署後驗證
 
